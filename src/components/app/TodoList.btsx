@@ -8,7 +8,7 @@ module
     "https://images.unsplash.com/photo-1572120360610-d971b9d7767c?q=80&w=500&auto=format"
     ];
 
-div(className='flex items-center justify-center bg-transparent')
+div(className='flex items-center justify-center')
   div(style={{ width: 360, height: 430, backgroundColor: 'transparent' }})
     Stack(
       ~ layout="fan"

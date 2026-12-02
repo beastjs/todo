@@ -8,6 +8,6 @@ props {}:{}
 
 AppShell
   AppHeader
-  main(className='h-[calc(100dvh-96px)]')
+  main
     GlowWrapper
       Dashboard

@@ -3,7 +3,7 @@ setup
   const todos: Todo[] = useVisibleTodos();
   const actions = useTodoActions();
   const query = useTodoQuery();
-div(className='size-full px-10 py-4 space-y-4')
+div(className='size-full px-10 pt-14 space-y-4')
   div(className='flex items-center justify-between')
     h2(className='font-[500] text-lg') Todos
     input(
@@ -17,7 +17,7 @@ div(className='size-full px-10 py-4 space-y-4')
     button(onClick={() => actions.setFilter("completed")}) Completed
     button(onClick={() => actions.setFilter("overdue")}) Overdue
 
-  ul(className='flex-1 h-140')
+  ul(className='flex-1')
     each todo in todos key todo.id
       li(className='flex items-center justify-between w-full')
         div(className='flex items-center space-x-3')

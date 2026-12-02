@@ -2,10 +2,11 @@ import MetallicPaint from "@/components/bits/MetallicPaint.btsx";
 import { ThemeToggle } from "@/components/app/ThemeProvider.btsx";
 import logo from '../../../src/logo.svg'
 import { Link } from "@octanejs/tanstack-router";
+import {Icon} from "@/lib/icons";
 
-div(className='flex items-center justify-between w-full bg-transparent h-24')
+div(className='flex items-center justify-between w-full px-4 bg-transparent h-14 absolute top-0 z-10')
   Link(to='/' className='flex items-center justify-center bg-transparent relative')
-    div(style={{ width: 56, height: 56, position: 'absolute', backgroundColor: 'transparent', zIndex: 0, rotate: '-60deg' }})
+    div(style={{ width: 56, height: 56, position: 'absolute', backgroundColor: 'transparent', zIndex: 0, rotate: '-60deg' }} className='hidden')
       MetallicPaint(
         // ~ text="Liquid"
         // ~ color="#f2c46b"
@@ -24,5 +25,10 @@ div(className='flex items-center justify-between w-full bg-transparent h-24')
         ~ intro
         ~ imageSrc={logo}
         ~ )
-    h1(className='relative font-[450] translate-x-24 underline underline-offset-8 decoration-1 decoration-foreground/60') Smart Todos
+    // h1(className='relative font-[450] _translate-x-24 underline underline-offset-8 decoration-1 decoration-foreground/60') HyperList
+
+    h1(className="flex box-border relative h-8 mx-2.5 order-2 items-center font-[450] text-base leading-8 break-all")
+      Icon(name='plus' className='size-4 rotate-6')
+      span(className='brightness-80') Pound Daddy
+
   ThemeToggle
