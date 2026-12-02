@@ -1,34 +1,72 @@
-import { useTodoActions, useTodoStats } from "@/lib/store";
-import { useRef } from "octane";
-import PromptBar from "../bits/PromptBar.btsx";
-setup
-  const actions = useTodoActions();
-  const stats = useTodoStats();
-  const inputRef = useRef<HTMLInputElement | null>(null)
-  const handleSubmit = (event: SubmitEvent) => {
-    event.preventDefault();
-    if (inputRef.current && inputRef.current.value.trim() === ''){
+import { useRef } from 'octane'
+import { useProjects, useTodoActions, type ProjectId, type Todo } from '@/lib/store'
+import { dateValue } from '@/lib/task-board'
 
+props { todo, projectId, date, onSave }: { todo?: Todo; projectId?: ProjectId; date?: Date; onSave: () => void }
+
+setup
+  const actions = useTodoActions()
+  const projects = useProjects()
+  const titleInput = useRef<HTMLInputElement | null>(null)
+  const dateInput = useRef<HTMLInputElement | null>(null)
+  const existingDate = todo?.dueDate == null ? undefined : new Date(todo.dueDate)
+  const initialDate = existingDate ?? date
+  const initialTime = existingDate && (existingDate.getHours() || existingDate.getMinutes())
+    ? `${String(existingDate.getHours()).padStart(2, '0')}:${String(existingDate.getMinutes()).padStart(2, '0')}`
+    : ''
+
+  const handleSubmit = (event: SubmitEvent) => {
+    event.preventDefault()
+    const form = event.currentTarget as HTMLFormElement
+    const fields = new FormData(form)
+    const title = String(fields.get('title') ?? '').trim()
+    if (!title) {
+      titleInput.current?.setCustomValidity('Enter a task name.')
+      titleInput.current?.reportValidity()
       return
     }
-    const form = event.currentTarget as HTMLFormElement;
-    const data = new FormData(form)
-    const title = String(data.get("title") ?? "");
-    actions.create({ title });
-    form.reset();
+
+    const day = String(fields.get('date') || '')
+    const time = String(fields.get('time') || '')
+    if (time && !day) {
+      dateInput.current?.setCustomValidity('Choose a date for this time.')
+      dateInput.current?.reportValidity()
+      return
+    }
+    const input = {
+      title,
+      description: String(fields.get('description') ?? ''),
+      projectId: String(fields.get('project') ?? '') || null,
+      dueDate: day ? new Date(`${day}T${time || '00:00'}`).getTime() : null
+    }
+    if (todo) actions.update(todo.id, input)
+    else actions.create(input)
+    onSave()
   }
-div(className='relative p-4 w-full h-full')
-  header(className='flex items-center justify-between select-none')
-    h1() Type in todos
-    div(className='flex items-center justify-center space-x-3')
-      p #{stats.active} remaining
-      p #{stats.completionRate}% completed
-  form(
-    ~ onSubmit={handleSubmit}
-    ~ className='py-6 w-full'
-    ~ )
-    input(ref={inputRef} name="title" placeholder="Add a todos..." className='h-12 border border-foreground/30 w-full rounded-md px-4')
-    div(className='flex items-center justify-end py-3')
-      button(disabled={false} type="submit" className=' px-5 py-3 rounded-lg border border-[#0a0a0a] bg-[#0a0a0a] text-white dark:bg-[#f0f0f0] dark:text-[#0a0a0a] text-[0.8rem] font-mono! font-[500] cursor-pointer transition-all duration-180 ease-out disabled:opacity-40') Add todo
-  div(className='absolute bottom-4 z-50 w-full flex')
-    PromptBar(background='#2d2d2d')
+
+form(className='board-form' onSubmit={handleSubmit})
+  label
+    input(name='title' ref={titleInput} defaultValue={todo?.title ?? ''} placeholder='Task name' required onInput={(event) => event.currentTarget.setCustomValidity('')})
+  label
+    textarea(name='description' placeholder='Notes' defaultValue={todo?.description ?? ''} rows={2} autoFocus className='border-0')
+  label
+    select(name='project' defaultValue={todo?.projectId ?? projectId ?? ''})
+      option(value='') No list
+      each project in projects key project.id
+        option(value={project.id}) #{project.name}
+  div(className='board-form-split')
+    label
+      span Date
+      input(name='date' ref={dateInput} type='date' defaultValue={initialDate ? dateValue(initialDate) : ''} onInput={() => dateInput.current?.setCustomValidity('')})
+    label
+      span Time
+      input(name='time' type='time' defaultValue={initialTime} onInput={() => dateInput.current?.setCustomValidity('')})
+  div(className='board-form-actions')
+    if todo
+      fragment
+        if todo.status === 'archived'
+          button(type='button' onClick={() => { actions.restore(todo.id); onSave() }}) Restore
+        else
+          button(type='button' onClick={() => { actions.archive(todo.id); onSave() }}) Archive
+        button(className='board-danger' type='button' onClick={() => { actions.remove(todo.id); onSave() }}) Delete
+    button(className='board-submit' type='submit') #{todo ? 'Save changes' : 'Add task'}

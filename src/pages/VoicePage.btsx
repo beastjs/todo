@@ -1,2 +1,10 @@
-import Voice from "@/components/actions/Voice.btsx";
-Voice
+import { Link } from '@octanejs/tanstack-router'
+import BoardIcon from '@/components/app/BoardIcon.btsx'
+import Voice from '@/components/actions/Voice.btsx'
+
+main(className='board-stage board-standalone')
+  section(className='board-sheet')
+    Link(to='/' className='board-back')
+      BoardIcon(name='back')
+      span Back to tasks
+    Voice

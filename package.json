@@ -13,17 +13,17 @@
     "icons:check": "bun scripts/build-icons.ts --svg src/lib/icons/svg --out src/lib/icons/icons.ts --check"
   },
   "dependencies": {
-    "@earendil-works/chord": "^1.5.0",
-    "@earendil-works/pi-ai": "^1.5.0",
-    "@earendil-works/pi-durable": "^1.5.0",
-    "@octanejs/base-ui": "0.1.69",
-    "@octanejs/effect-atom": "^0.0.1",
-    "@octanejs/tanstack-router": "^0.3.2",
-    "beast-tsrx": "0.16.0",
+    "@earendil-works/chord": "^1.7.0",
+    "@earendil-works/pi-ai": "^1.7.0",
+    "@earendil-works/pi-durable": "^1.7.0",
+    "@octanejs/base-ui": "0.1.82",
+    "@octanejs/effect-atom": "^0.0.13",
+    "@octanejs/tanstack-router": "^0.3.14",
+    "beast-tsrx": "0.25.0",
     "clsx": "^2.1.1",
-    "effect": "^4.1.2",
-    "octane": "0.16.0",
-    "tailwind-merge": "^3.6.0",
+    "effect": "^4.2.0",
+    "octane": "0.28.0",
+    "tailwind-merge": "^3.7.3",
     "three": "^0.187.0"
   },
   "devDependencies": {
@@ -32,12 +32,12 @@
     "@beastjs/page-builder": "0.3.0",
     "@tailwindcss/vite": "^4.3.5",
     "@tsrx/oxc": "0.24.0",
-    "@tsrx/typescript-plugin": "0.6.3",
-    "@types/node": "^26.2.0",
+    "@tsrx/typescript-plugin": "0.7.21",
+    "@types/node": "^26.6.11",
     "@types/three": "^0.187.0",
     "svgo": "^4.1.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
-    "vite": "^8.3.7"
+    "vite": "^8.4.1"
   }
 }

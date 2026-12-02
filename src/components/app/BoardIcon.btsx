@@ -1,0 +1,29 @@
+module
+  const paths = {
+    today: 'M12 1.5v2m0 17v2M1.5 12h2m17 0h2M4.6 4.6 6 6m12 12 1.4 1.4M4.6 19.4 6 18m12-12 1.4-1.4',
+    upcoming: 'M3 4h18v17H3zM3 9h18M7 2v4m10-4v4',
+    lists: 'M7 5h14M7 12h14M7 19h14M3 5h.1M3 12h.1M3 19h.1',
+    done: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM7.7 12l2.8 2.8 5.8-5.8',
+    layers: 'm12 2 9.5 5.5L12 13 2.5 7.5 12 2Zm9.5 10L12 17.5 2.5 12m19 4.5L12 22l-9.5-5.5',
+    briefcase: 'M3 7h18v13H3zM8 7V4h8v3M3 11l9 3 9-3m-10 2h2',
+    heart: 'M12 21 4.3 13.5C-1.5 7.8 5.7 1.4 10.2 5.6L12 7l1.8-1.4c4.5-4.2 11.7 2.2 5.9 7.9L12 21Z',
+    cart: 'M2 3h3l3.1 13H20M6 7h15l-2 6H7.5M10 19a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm8 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z',
+    health: 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',
+    plus: 'M12 3v18M3 12h18',
+    chevron: 'm9 4 8 8-8 8',
+    back: 'm15 4-8 8 8 8',
+    check: 'm5 12 4 4 9-9',
+    close: 'm6 6 12 12M6 18 18 6'
+  }
+  export type BoardIconName = keyof typeof paths
+
+import { cn } from "@/lib/utils";
+import { type ClassValue } from "octane/jsx-runtime";
+props { name, className }: { name: BoardIconName, className?: ClassValue }
+
+svg(className={cn('board-icon', className)} viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' strokeWidth={1.5} strokeLinecap='round' strokeLinejoin='round')
+  if name === 'today'
+    circle(className='board-sun-center' cx={12} cy={12} r={6})
+  if name === 'lists'
+    rect(className='board-list-icon-fill' x={1} y={1} width={22} height={22} rx={2})
+  path(d={paths[name]})

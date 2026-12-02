@@ -44,4 +44,4 @@ setup
   useEffect(() => applyTheme(theme), [theme])
 
 ThemeContext(value={value})
-  div(className="size-screen overflow-hidden") #{children}
+  fragment #{children}

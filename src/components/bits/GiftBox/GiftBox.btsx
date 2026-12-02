@@ -4,9 +4,9 @@ import { createOpening, OPEN_END, TIMES } from "./opening";
 import { useEffect, useImperativeHandle, useRef, useState } from "octane";
 import type { OctaneNode, Ref } from "octane";
 module
-  interface GiftBoxHandle {
-    ~ open: () => void;
-    ~ reset: () => void;
+  export interface GiftBoxHandle {
+    ~ open: VoidFunction;
+    ~ reset: VoidFunction;
     ~ }
   interface GiftBoxProps {
     ~ children?: OctaneNode;
@@ -17,8 +17,8 @@ module
     ~ ribbonColor?: string;
     ~ openOnClick?: boolean;
     ~ label?: string;
-    ~ onOpen?: () => void;
-    ~ onReveal?: () => void;
+    ~ onOpen?: VoidFunction;
+    ~ onReveal?: VoidFunction;
     ~ className?: string;
     ~ }
   const DISTANCE = 6.6;

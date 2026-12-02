@@ -1,2 +1,14 @@
-import TextForm from "../components/todo/TextForm.btsx";
-TextForm
+import { Link, useNavigate } from '@octanejs/tanstack-router'
+import TextForm from '@/components/todo/TextForm.btsx'
+import BoardIcon from '@/components/app/BoardIcon.btsx'
+
+setup
+  const navigate = useNavigate()
+
+main(className='board-stage board-standalone')
+  section(className='board-sheet')
+    Link(to='/' className='board-back')
+      BoardIcon(name='back')
+      span Back to tasks
+    h1(className='board-sheet-title') New task
+    TextForm(onSave={() => void navigate({ to: '/' })})

@@ -1,0 +1,69 @@
+import { useEffect, useRef } from 'octane'
+import { useProjects, useTodoActions, type ProjectId, type Todo } from '@/lib/store'
+import { listColors } from '@/lib/task-board'
+import TextForm from '@/components/todo/TextForm.btsx'
+import BoardIcon from './BoardIcon.btsx'
+
+module
+  export type BoardDialogContent =
+    | { kind: 'list' }
+    | { kind: 'task'; todo?: Todo; projectId?: ProjectId; date?: Date }
+
+component ListForm
+  props { onSave }: { onSave: () => void }
+  setup
+    const actions = useTodoActions()
+    const projects = useProjects()
+    const nameInput = useRef<HTMLInputElement | null>(null)
+
+    const handleSubmit = (event: SubmitEvent) => {
+      event.preventDefault()
+      const fields = new FormData(event.currentTarget as HTMLFormElement)
+      const name = String(fields.get('name') ?? '').trim()
+      const color = String(fields.get('color') ?? listColors[0].value)
+      const duplicate = projects.some((project) => project.name.toLowerCase() === name.toLowerCase())
+      if (!name || duplicate) {
+        nameInput.current?.setCustomValidity(duplicate ? 'A list already has this name.' : 'Enter a list name.')
+        nameInput.current?.reportValidity()
+        return
+      }
+      actions.createProject({ name, color })
+      onSave()
+    }
+
+  form(className='board-form' onSubmit={handleSubmit})
+    label
+      span List name
+      input(name='name' ref={nameInput} placeholder='Name your list' required autofocus onInput={(event) => event.currentTarget.setCustomValidity('')})
+    label
+      span Color
+      select(name='color')
+        each color in listColors key color.value
+          option(value={color.value}) #{color.name}
+    div(className='board-form-actions')
+      button(className='board-submit' type='submit') Create list
+
+props { content, onClose }: { content: BoardDialogContent; onClose: () => void }
+
+setup
+  const dialog = useRef<HTMLDialogElement | null>(null)
+  useEffect(() => {
+    if (dialog.current && !dialog.current.open) {
+      dialog.current.showModal()
+      dialog.current.querySelector('input')?.focus()
+    }
+  }, [])
+
+  const close = () => dialog.current?.close()
+  const title = content.kind === 'list' ? 'Create New List' : content.todo ? 'Edit task' : 'Add New'
+
+dialog(className='board-dialog' ref={dialog} aria-labelledby='board-dialog-title' onClose={onClose} onClick={(event) => { if (event.target === event.currentTarget) close() }})
+  div(className='board-sheet')
+    header(className='board-sheet-header')
+      h2#board-dialog-title(className='board-sheet-title') #{title}
+      button(className='board-dialog-close' type='button' aria-label='Close' onClick={close})
+        BoardIcon(name='close')
+    if content.kind === 'list'
+      ListForm(onSave={close})
+    else
+      TextForm(todo={content.todo} projectId={content.projectId} date={content.date} onSave={close})

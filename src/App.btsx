@@ -1,13 +1,5 @@
-import AppHeader from "@/components/app/AppHeader.btsx";
-import GlowWrapper from "@/components/app/GlowWrapper.btsx";
-import Dashboard from "./components/app/Dashboard.btsx";
-import AppShell from "./components/app/AppShell.btsx";
+import { Outlet } from '@octanejs/tanstack-router'
+import ThemeProvider from '@/components/app/ThemeProvider.btsx'
 
-props {}:{}
-
-
-AppShell
-  AppHeader
-  main
-    GlowWrapper
-      Dashboard
+ThemeProvider
+  Outlet

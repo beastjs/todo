@@ -1,0 +1,43 @@
+import type { Todo, TodoId, TodoProject } from '@/lib/store'
+import { dateValue, listAppearance, taskTime } from '@/lib/task-board'
+import BoardIcon from './BoardIcon.btsx'
+
+module
+  interface Props {
+    todos: readonly Todo[]
+    projects: readonly TodoProject[]
+    onToggle: (id: TodoId) => void
+    onOpen: (todo: Todo) => void
+  }
+
+component TaskRow
+  props { todo, project, onToggle, onOpen }: Omit<Props, 'todos' | 'projects'> & { todo: Todo; project?: TodoProject }
+
+  setup
+    const complete = todo.status === 'completed'
+    const archived = todo.status === 'archived'
+    const time = taskTime(todo.dueDate)
+    const due = todo.dueDate === null ? undefined : new Date(todo.dueDate)
+
+  li(className='board-task' data-complete={complete ? 'yes' : 'no'})
+    label(className='board-check')
+      input(type='checkbox' checked={complete} disabled={archived} onChange={() => onToggle(todo.id)} aria-label={`Complete ${todo.title}`})
+      span(className='board-check-face' aria-hidden='true')
+        if complete
+          BoardIcon(name='check' className='scale-150')
+    div(className='board-task-body')
+      button(className='board-task-title' type='button' onClick={() => onOpen(todo)}) #{todo.title}
+      if project || time
+        div(className='board-task-meta')
+          if project
+            span(className='board-tag' data-tone={listAppearance(project.color).tone}) #{project.name}
+          if time && due
+            time(dateTime={`${dateValue(due)}T${String(due.getHours()).padStart(2, '0')}:${String(due.getMinutes()).padStart(2, '0')}`}) #{time}
+      if todo.description
+        p(className='board-task-note') #{todo.description}
+
+props { todos, projects, onToggle, onOpen }: Props
+
+ul(className='board-rows')
+  each todo in todos key todo.id
+    TaskRow(todo={todo} project={projects.find((project) => project.id === todo.projectId)} onToggle={onToggle} onOpen={onOpen})

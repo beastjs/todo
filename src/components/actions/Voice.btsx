@@ -1,2 +1,7 @@
+import GiftBox, {type GiftBoxHandle} from "../bits/GiftBox/GiftBox.btsx";
+import { useRef } from "octane";
+setup
+  const ref = useRef<GiftBoxHandle|null>(null)
 div(className='size-full p-10')
   span Voice Action
+  GiftBox(ref={ref} ribbonColor='#2f3336' boxColor='#bcff2f')

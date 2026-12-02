@@ -1,6 +1,7 @@
 import { useAtom, useAtomValue } from '@octanejs/effect-atom'
 import { Atom } from 'effect/reactivity'
 import { Effect } from 'effect'
+import { createStarterTasks } from './starter'
 
 // ============================================================
 // Types
@@ -156,8 +157,7 @@ const DEFAULT_QUERY: TodoQuery = {
 // ============================================================
 
 const createInitialState = (): TodoState => ({
-  todos: [],
-  projects: [],
+  ...createStarterTasks(),
   labels: [],
   query: DEFAULT_QUERY,
   past: [],

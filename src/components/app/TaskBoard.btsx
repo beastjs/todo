@@ -1,0 +1,210 @@
+import { useEffect, useState } from 'octane'
+import { useCanRedo, useCanUndo, useProjects, useTodoActions, useTodoQuery, useTodos, useVisibleTodos, type ProjectId, type Todo, type TodoFilter, type TodoProject } from '@/lib/store'
+import { dateValue, groupUpcoming, listAppearance, localDay, todayHeading } from '@/lib/task-board'
+import BoardDialog, { type BoardDialogContent } from './BoardDialog.btsx'
+import BoardIcon from './BoardIcon.btsx'
+import TaskRows from './TaskRows.btsx'
+import { ThemeToggle } from './ThemeProvider.btsx'
+import { cn } from '@/lib/utils';
+
+module
+  const panelSlots = ['today', 'lists', 'upcoming'] as const
+  type PanelSlot = typeof panelSlots[number]
+  type BoardTab = PanelSlot | 'done'
+  const tabLabels: Record<BoardTab, string> = { today: 'Today', upcoming: 'Upcoming', lists: 'Lists', done: 'Missions' }
+  const tabs: BoardTab[] = ['today', 'upcoming', 'lists', 'done']
+
+  const filters: { value: TodoFilter; label: string }[] = [
+    { value: 'all', label: 'All' },
+    { value: 'active', label: 'Active' },
+    { value: 'completed', label: 'Completed' },
+    { value: 'overdue', label: 'Overdue' },
+    { value: 'archived', label: 'Archived' }
+  ]
+
+  function focusPanel(slot: PanelSlot) {
+    requestAnimationFrame(() => {
+      const panel = document.getElementById(`board-${slot}`)
+      panel?.querySelector('.board-scroll')?.scrollTo(0, 0)
+      panel?.focus({ preventScroll: true })
+    })
+  }
+
+component ProgressRing
+  props { value }: { value: number }
+  div(className='board-progress' role='progressbar' aria-label='Today’s tasks completed' aria-valuenow={value} aria-valuemin={0} aria-valuemax={100})
+    svg(viewBox='0 0 88 88' fill='none' aria-hidden='true')
+      circle(cx={44} cy={44} r={39} stroke='var(--board-line)' strokeWidth={7})
+      if value > 0
+        circle(cx={44} cy={44} r={39} pathLength={100} stroke='var(--board-progress)' strokeWidth={7} strokeLinecap='round' strokeDasharray={`${value} 100`} transform='rotate(180 44 44)')
+    span #{value}%
+
+component HistoryControls
+  setup
+    const actions = useTodoActions()
+    const canUndo = useCanUndo()
+    const canRedo = useCanRedo()
+  div(className='board-history')
+    button(type='button' onClick={actions.undo} disabled={!canUndo}) Undo
+    button(type='button' onClick={actions.redo} disabled={!canRedo}) Redo
+
+component TasksView
+  props { projects, onOpen }: { projects: readonly TodoProject[]; onOpen: (todo: Todo) => void }
+  setup
+    const actions = useTodoActions()
+    const todos = useVisibleTodos()
+    const query = useTodoQuery()
+  div(className='board-tools')
+    input(type='search' value={query.search} placeholder='Search tasks…' aria-label='Search tasks' onInput={(event) => actions.setSearch(event.currentTarget.value)})
+    div(className='board-tools-row')
+      select(aria-label='Filter tasks' value={query.filter} onChange={(event) => actions.setFilter(event.currentTarget.value as TodoFilter)})
+        each filter in filters key filter.value
+          option(value={filter.value}) #{filter.label}
+      HistoryControls
+      ThemeToggle
+  if todos.length
+    TaskRows(todos={todos} projects={projects} onOpen={onOpen} onToggle={actions.toggle})
+  else
+    p(className='board-empty') No matching tasks.
+
+component ListCards
+  props { todos, projects, onSelect, onCreate }: { todos: readonly Todo[]; projects: readonly TodoProject[]; onSelect: (id: ProjectId | null) => void; onCreate: () => void }
+  button(type='button' className='board-card board-card-all' onClick={() => onSelect(null)})
+    BoardIcon(name='layers')
+    span(className='board-card-label') All Tasks
+    span(className='board-card-count') #{todos.length}
+  ul(className='board-cards')
+    each project in projects key project.id
+      scope
+        setup
+          const appearance = listAppearance(project.color)
+          const count = todos.filter((todo) => todo.projectId === project.id).length
+        li
+          button(type='button' className='board-card' data-tone={appearance.tone} onClick={() => onSelect(project.id)})
+            span(className='board-card-icon')
+              BoardIcon(name={appearance.icon})
+            span(className='board-card-label') #{project.name}
+            span(className='board-card-count') #{count}
+            BoardIcon(name='chevron')
+  button(type='button' className='board-card board-card-create' onClick={onCreate})
+    span(className='board-card-icon')
+      BoardIcon(name='plus')
+    span(className='board-card-label') Create New List
+
+setup
+  const actions = useTodoActions()
+  const todos = useTodos()
+  const projects = useProjects()
+  const query = useTodoQuery()
+  const [today, setToday] = useState(() => localDay(new Date()))
+  const [activeSlot, setActiveSlot] = useState<PanelSlot>('today')
+  const [doneSlot, setDoneSlot] = useState<PanelSlot | null>(null)
+  const [showTasks, setShowTasks] = useState(false)
+  const [dialog, setDialog] = useState<BoardDialogContent | null>(null)
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setToday(localDay(new Date())), Math.max(0, localDay(today, 1).getTime() - Date.now()))
+    return () => window.clearTimeout(timer)
+  }, [today])
+
+  const tomorrow = localDay(today, 1)
+  const current = todos.filter((todo) => todo.status === 'active' && (todo.dueDate === null || todo.dueDate < tomorrow.getTime()))
+  const completed = todos.filter((todo) => todo.status === 'completed')
+  const completedToday = completed.filter((todo) =>
+    (todo.dueDate !== null && todo.dueDate >= today.getTime() && todo.dueDate < tomorrow.getTime()) ||
+    (todo.completedAt !== null && todo.completedAt >= today.getTime() && todo.completedAt < tomorrow.getTime())
+  )
+  const upcoming = groupUpcoming(todos, today)
+  const taskCount = current.length + completedToday.length
+  const progress = taskCount ? Math.round(completedToday.length * 100 / taskCount) : 0
+  const allTasks = todos.filter((todo) => todo.status !== 'archived')
+  const selectedList = projects.find((project) => project.id === query.projectId)
+  const openTask = (todo: Todo) => setDialog({ kind: 'task', todo })
+  const openNewList = () => setDialog({ kind: 'list' })
+
+  const navigate = (from: PanelSlot, tab: BoardTab) => {
+    const slot = tab === 'done' ? from : tab
+    if (tab === 'lists') setShowTasks(false)
+    setDoneSlot(tab === 'done' ? slot : null)
+    setActiveSlot(slot)
+    focusPanel(slot)
+  }
+
+  const openList = (id: ProjectId | null) => {
+    actions.resetQuery()
+    actions.setProject(id)
+    setShowTasks(true)
+    focusPanel('lists')
+  }
+
+  const add = (view: BoardTab | 'tasks') => {
+    if (view === 'lists') openNewList()
+    else setDialog({ kind: 'task', date: view === 'upcoming' ? tomorrow : undefined, projectId: view === 'tasks' ? selectedList?.id : undefined })
+  }
+
+main(className='board-stage' aria-label='Task board')
+  div(className='board-grid')
+    each slot, idx in panelSlots key slot
+      scope
+        setup
+          const view = doneSlot === slot ? 'done' : slot === 'lists' && showTasks ? 'tasks' : slot
+          const tab = view === 'tasks' ? 'lists' : view
+          const heading = view === 'today' ? todayHeading(today) : view === 'tasks' ? selectedList?.name ?? 'All Tasks' : view === 'lists' ? 'Pears' : tabLabels[view]
+          const eyebrow = view === 'today' ? 'Today' : view === 'upcoming' ? 'Events' : view === 'done' ? 'Completed' : 'Peaches &'
+        section(className={cn('board-panel col-span-2', {'col-span-3 lg:px-8': idx === 1})} id={`board-${slot}`} data-slot={slot} data-view={view} data-visible={slot === activeSlot ? 'yes' : 'no'} tabIndex={-1} aria-labelledby={`board-heading-${slot}`})
+          div(className='board-scroll')
+            header(className='board-heading')
+              if view === 'tasks'
+                button(className='board-back' type='button' onClick={() => navigate(slot, 'lists')})
+                  BoardIcon(name='back')
+                  span Your Lists
+              else
+                p(className='board-eyebrow') #{eyebrow}
+              h1(id={`board-heading-${slot}`}) #{heading}
+              if view === 'today'
+                ProgressRing(value={progress})
+            if view === 'today'
+              div(className='board-today-tasks')
+                if current.length
+                  TaskRows(todos={current} projects={projects} onToggle={actions.toggle} onOpen={openTask})
+                else
+                  p(className='board-empty') You’re all caught up for today.
+                div(className='board-completed')
+                  h2(className='board-eyebrow')
+                    span Completed
+                    span(className='board-pill') #{completedToday.length}
+                  if completedToday.length
+                    TaskRows(todos={completedToday} projects={projects} onToggle={actions.toggle} onOpen={openTask})
+            elseif view === 'lists'
+              div(className='board-lists')
+                ListCards(todos={allTasks} projects={projects} onSelect={openList} onCreate={openNewList})
+            elseif view === 'upcoming'
+              div(className='board-agenda')
+                if upcoming.length === 0
+                  p(className='board-empty') No upcoming tasks.
+                each group in upcoming key group.day
+                  section(className='board-agenda-day')
+                    header(className='board-agenda-heading')
+                      h2 #{group.title}
+                      time(dateTime={dateValue(new Date(group.day))}) #{group.date}
+                      span(className='board-pill') #{group.todos.length} #{group.todos.length === 1 ? 'Task' : 'Tasks'}
+                    TaskRows(todos={group.todos} projects={projects} onToggle={actions.toggle} onOpen={openTask})
+            elseif view === 'done'
+              div(className='board-done')
+                HistoryControls
+                if completed.length
+                  TaskRows(todos={completed} projects={projects} onToggle={actions.toggle} onOpen={openTask})
+                else
+                  p(className='board-empty') No completed tasks yet.
+            else
+              TasksView(projects={projects} onOpen={openTask})
+          if view !== 'done'
+            button(type='button' className='board-add' aria-label={view === 'lists' ? 'Create new list' : 'Add task'} onClick={() => add(view)})
+              BoardIcon(name='plus')
+          nav(className='board-nav' aria-label={`${tabLabels[slot]} navigation`})
+            each item in tabs key item
+              button(type='button' aria-current={item === tab ? 'page' : undefined} onClick={() => navigate(slot, item)})
+                BoardIcon(name={item})
+                span #{tabLabels[item]}
+  if dialog
+    BoardDialog(content={dialog} onClose={() => setDialog(null)})

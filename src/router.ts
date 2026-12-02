@@ -1,9 +1,5 @@
 import { createRootRoute, createRoute, createRouter, lazyRouteComponent } from '@octanejs/tanstack-router/compiled'
 
-const isInRoot = typeof window !== 'undefined' && window.location.pathname === '/'
-
-const createRouteComponent = (path: string) => lazyRouteComponent(() => import(path))
-
 const appRoute = lazyRouteComponent(() => import('./App.btsx'))
 
 function createAppRouteTree() {
@@ -15,24 +11,19 @@ function createAppRouteTree() {
   const dashboardRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: '/',
-    component: createRouteComponent('./pages/TodosPage.btsx')
+    component: lazyRouteComponent(() => import('./pages/TodosPage.btsx'))
   })
-
-  // const dashboardIndexRoute = createRoute({
-  //   getParentRoute: () => dashboardRoute,
-  //   component: createRouteComponent('./pages/AppRoot.btsx')
-  // })
 
   const textRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: '/text',
-    component: createRouteComponent('./pages/TextPage.btsx')
+    component: lazyRouteComponent(() => import('./pages/TextPage.btsx'))
   })
 
   const voiceRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: '/voice',
-    component: createRouteComponent('./pages/VoicePage.btsx')
+    component: lazyRouteComponent(() => import('./pages/VoicePage.btsx'))
   })
 
   return rootRoute.addChildren([dashboardRoute, textRoute, voiceRoute])

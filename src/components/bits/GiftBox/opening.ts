@@ -10,7 +10,7 @@ import {
   AURA_VERT,
   AURA_FRAG,
   premultipliedBlend
-} from './giftScene'
+} from './scene'
 
 const TAU = Math.PI * 2
 const clamp01 = (v: any) => Math.min(1, Math.max(0, v))
